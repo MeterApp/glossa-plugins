@@ -30,6 +30,14 @@ the AI would.
 
 ## Loop
 
+For literal wording replacements, find the affected unit IDs, then call
+`preview_translation_replacements` for one locale at a time. Review the
+affected keys and submit only proposals with no problems. Use each proposal's
+`after.text` and `after.plural`, and pass its `updated_at` as
+`expected_updated_at` and its `before` as `expected_before` to
+`submit_translations`. A stale preview is skipped.
+Runtime arguments and ICU selectors are preserved by the preview.
+
 1. **Orient.** `get_workspace`, `list_projects`; pick the project and confirm
    the locales with the person if they did not name them.
 2. **Get the worklist.** `list_missing_translations` with `project` (and
@@ -59,10 +67,31 @@ the AI would.
    translation. Each key comes back `strong` (call site plus role, screen or
    note), `weak` or `missing`; aim for strong. Never paste secrets or
    credentials from the code into an excerpt.
+   When the code shows how much room the string has, add `max_length` (in
+   characters): 60 for a page's meta title, 160 for a meta description, the
+   width of a fixed button. It only ever lowers the string's limit (a string
+   shared by several keys takes the tightest, and a store limit stays). From
+   then on every translation must fit: AI drafts already over it are
+   translated again, and reviewed or approved ones over it come back as
+   `translation_review` tasks to shorten. An item with only `key_id` and
+   `max_length` sets the limit and keeps the key's context.
+   For a web app on next-intl or i18next, run `npx @meterapp/glossa context`
+   from the repository first (`--dry-run` to preview): it finds the literal
+   `t("…")` call sites of every key that has no context yet and records them
+   in batches, with the role and route when the code shows them, and the
+   length limit of a page metadata title (60) or description (160), also for
+   keys that already have context. `list_keys` with `without_context: true` lists
+   what is still left; add a `note` by hand where the meaning is subtle.
+   In `ai` mode, `npx @meterapp/glossa sync --context` does the same around a
+   push: it pushes with `translate: false`, records the context, then calls
+   `translate`, so the model sees the call sites too.
 5. **Translate.** Follow the glossary exactly (`do_not_translate` terms stay as
    they are), the rules and the tone of existing translations. Keep every
    placeholder from `placeholders` (`%@`, `{count}`, ICU arguments) and plural
-   forms when the source has `plural`. Respect `max_length`. In an ICU message
+   forms when the source has `plural`. A form whose category holds a single
+   number (Arabic `zero`/`one`/`two`, Hebrew `two`, the `one` of German or
+   Spanish) may spell it out and leave out that one integer argument (`%2$d`);
+   names and every other argument stay. Respect `max_length`. In an ICU message
    (`{count, plural, one {# image} other {# images}}`, `select`,
    `selectordinal`) translate only the branch text, keep argument names, select
    keys, `=0` branches, `#` and `<tags>`, and give each plural exactly the

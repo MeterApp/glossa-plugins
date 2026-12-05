@@ -48,9 +48,10 @@ Always quote prices from `get_pricing`, never from memory: they can change.
    the plan's limit with `resets_at`), what `remaining` is, and `next_tier`:
    what the next plan adds, its price and a `checkout_url`. (`get_billing` has
    the same plan and usage plus whether a card is saved.) The AI-word
-   allowance is reported, not enforced, and nothing is charged automatically
-   past it. The one enforced limit is AI audits: past it `run_audit` fails
-   with `402 audit_limit`. `ai_budget` in both is the workspace's own budget (below).
+   allowance is a hard limit: AI translation stops there, unfinished jobs
+   wait until the 1st (UTC) or an upgrade, and nothing is charged past it.
+   AI audits are limited too: past the limit `run_audit` fails with
+   `402 audit_limit`. `ai_budget` in both is the workspace's own budget (below).
 2. Estimate the need: words in new or changed source strings a month ×
    target locales ≈ AI-translated words a month (`get_stats` has unit and
    locale counts; UI strings average about 8 words). Free covers small apps;
@@ -79,12 +80,16 @@ the number before a push or translate that would pass the cap.
 - `set_ai_budget` (owners and admins), only with numbers a human gave you:
   `monthly_words` (null: the plan's allowance), `alerts` (percentages,
   default `[50, 80, 100]`), `at_limit`:
-  - `keep`: keep translating; usage is only reported.
-  - `queue`: a new translate job that would pass the cap is queued until the
-    1st of next month (UTC). `translate` returns `held` with the reason, a
-    push returns `translate_held`, and `glossa sync` reports it instead of
-    waiting. Raising the cap or leaving `queue` releases held jobs
-    (`released_jobs`). Work that bills nothing never waits.
+  - `monthly_words` can only lower the plan's allowance; above it the call
+    fails with `402 ai_budget_over_plan`.
+  - `keep`: only on a plan with no allowance (Enterprise): usage is reported,
+    nothing stops. With an allowance it stops at the cap anyway.
+  - `queue`: AI translation stops at the cap. A job translates what fits and
+    the rest waits until the 1st of next month (UTC), held. A job started at
+    the cap: `translate` returns `held` with the reason, a push returns
+    `translate_held`. `get_job` shows `output.held` for one stopped midway, and
+    `glossa sync` reports both instead of waiting. An upgrade or a higher cap
+    releases held jobs (`released_jobs`). Work that bills nothing never waits.
   - `agent`: at the cap, the dashboard asks an admin to switch AI projects to
     agent mode; nothing switches by itself. You can offer to translate with
     `list_missing_translations` and `submit_translations` (the `glossa`

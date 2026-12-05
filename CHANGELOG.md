@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.24.1 — 2026-12-05
+
+- Move contributor instructions out of the published package to meet Claude directory file rules.
+
+## 0.24.0 — 2026-12-03
+
+- `glossa-review-queue`: a split can carry the wording you decided. `split_key` and the `merge_review` `split` decision take `translations: { locale: text }`; those locales are written as reviewed (checked like `submit_translations`) and file no `split` review, so only the locales you leave out come back to the queue.
+
+## 0.23.0 — 2026-11-24
+
+- `glossa-review-queue`: parallel agents claim their own slice of the queue. `claim_tasks` takes `locale` (only that locale's translation reviews and audit findings) and `ids` (only the tasks named, up to 50, e.g. picked from `list_tasks`). `list_tasks` takes `locale` too, and `status: open` now includes tasks whose 30-minute claim expired (they were invisible until someone called `claim_tasks`).
+
+## 0.22.0 — 2026-11-21
+
+- `glossa-fill-translations` records length limits from the code: `set_key_context` items take `max_length` (code points) for a meta title, a meta description or a narrow button. It only tightens the string's limit (a unit is shared, so the tightest wins; a store limit is never loosened). AI drafts already over it are translated again within it; reviewed, approved or imported translations over it are kept and get a `translation_review` task. `npx @meterapp/glossa context` (CLI 0.12.0) sends 60 for a page metadata title and 160 for a metadata description, also for keys whose context is already recorded (limit only, their context stays).
+
+## 0.21.0 — 2026-11-17
+
+- New `glossa-store-listings` skill for adapted files: content each locale writes for its own market (App Store and Play listings, search keywords, marketing copy). fastlane metadata is read as one string per file with its store limits and is adapted by default; `set_file_localization` adapts any other file. `get_file_strings` shows every locale side by side with lengths, limits and which locales are behind the source; `set_source_text` edits the source from a chat; `propagate_source_change` keeps each locale's text or lets Claude make the smallest edit that carries the change over. Store limits are enforced (`too_long`).
+
+## 0.20.0 — 2026-11-11
+
+- `glossa-setup` shows how to pull when translations are ready instead of on a schedule: a project webhook (`create_webhook`, CLI 0.11.0 `glossa webhooks create`) sends `translations.ready` to GitHub's `repository_dispatch`, and the sync workflow runs on `types: [glossa.translations.ready]`.
+
+## 0.19.0 — 2026-11-10
+
+- `glossa-setup`, `glossa-fill-translations` and `glossa-review-queue` use `npx @meterapp/glossa sync --context` (CLI 0.10.0): the push creates keys with `push_file` `translate: false`, `glossa context` records their call sites, then `translate` runs with that context in the prompt, so fewer strings come back for review.
+
+## 0.18.0 — 2026-11-10
+
+- `glossa-fill-translations` and `glossa-review-queue` record code context in bulk with the CLI's new `npx @meterapp/glossa context` (CLI 0.9.0): it scans a next-intl or i18next codebase for literal key call sites and sends them with `set_key_context` for the keys that have none, never redoing a translation. The new `list_keys` op (`without_context: true`) lists the keys still without context.
+
+## 0.17.3 — 2026-11-09
+
+- The billing skill says what now happens: a plan's AI-word allowance stops AI translation, and unfinished jobs wait for the 1st or an upgrade.
+
 ## 0.17.2 — 2026-11-08
 
 - The plugin ships only file types the Claude plugin directory accepts from organizations that are not Verified: the SVG logo is gone, and Codex and Cursor show the same PNG logo as the directory listing. No skill, tool or sign-in change.

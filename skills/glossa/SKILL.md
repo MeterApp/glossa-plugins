@@ -1,6 +1,6 @@
 ---
 name: glossa
-description: Translate an app's strings with Glossa — push translation files in any format (JSON, xcstrings, strings.xml, PO, XLIFF, ARB, YAML and formats Glossa learns), let Claude translate missing locales with the workspace glossary and rules, check and fix translations, and pull finished files back into the repository. Use for "translate this file", "add German", "sync translations", "what is missing in French"; do not use for translating missing strings yourself from the codebase (glossa-fill-translations), working the review queue (glossa-review-queue), locale audits (glossa-audit), unknown file formats (glossa-formats) or connection and CI setup (glossa-setup).
+description: Translate an app's strings with Glossa — push translation files in any format (JSON, xcstrings, strings.xml, PO, XLIFF, ARB, YAML, plain text and formats Glossa learns), let Claude translate missing locales with the workspace glossary and rules, check and fix translations, and pull finished files back into the repository. Use for "translate this file", "add German", "sync translations", "what is missing in French"; do not use for translating missing strings yourself from the codebase (glossa-fill-translations), working the review queue (glossa-review-queue), locale audits (glossa-audit), unknown file formats (glossa-formats), store listings, keywords and other copy each locale adapts for its market (glossa-store-listings) or connection and CI setup (glossa-setup).
 ---
 
 # Glossa: push, translate, pull
@@ -40,6 +40,11 @@ Decisions the AI is unsure about become **tasks** in a review queue.
    read the file: switch to `glossa-formats`.
    Pushing an already-translated locale file imports those translations as
    `imported`; it never overwrites `reviewed` or `approved` ones.
+   A key missing from a pushed source file is removed: `removed_keys` names
+   them, and `pull_file` stops writing them to every locale file. Their
+   translations stay with the string, so a key renamed to the same text keeps
+   them. A locale file still holding a removed key does not bring it back
+   (`keys_ignored`); pull again rather than editing locale files by hand.
    When the push changed what a source string says (not just its case or
    placeholder names), `stale.keys` counts those keys: with the project's
    `retranslate_stale` on (the default) they are translated again
@@ -49,6 +54,10 @@ Decisions the AI is unsure about become **tasks** in a review queue.
    (`stale.skipped_imports`); pull the file to get the new translation. Before
    a release, `list_stale_translations` shows every changed key still
    `pending` in some locale.
+   Files with `localization: "adapt"` (fastlane store listings by default)
+   work differently: each locale keeps its own text when the source changes
+   and `adapted.behind` counts the locales now behind it; switch to
+   `glossa-store-listings`.
 3. **Translate**: automatic after a push in `ai` mode; to fill gaps or
    retranslate, call `translate` with the project (optionally `locales` or unit ids). Follow the
    job with `get_job` until `done`, `failed` or `cancelled` (`list_jobs` shows recent ones).
@@ -67,10 +76,20 @@ Decisions the AI is unsure about become **tasks** in a review queue.
    checked ones with `review_translations`.
 5. **Pull**: `pull_file` with `project`, `path` and `locale` returns the file in
    its own format, layout and comments preserved. Write it to the path the
-   project uses for that locale, then show the person `git diff`.
+   project uses for that locale, then show the person `git diff`. Pass
+   `validate: true` (and the file on disk as `current`) to keep translations
+   that would break the app out of it: placeholder or ICU mismatches, over
+   `max_length`, characters or escaping the format can't hold, dropped
+   numbers, prices or URLs. Each is listed in `rejected` with its reasons,
+   keeps its current value and gets a `translation_review` task; fix it there.
 
 In a terminal or CI the same loop is `npx @meterapp/glossa push <file> --project <slug>`
-and `npx @meterapp/glossa pull --project <slug>` (see `glossa-setup`).
+and `npx @meterapp/glossa pull --project <slug>` (see `glossa-setup`); the
+CLI validates by default, prints rejected keys and exits 0 (`--strict` exits 1).
+The CLI sends an `.xcstrings` catalog Glossa already holds as its source
+language only (a catalog carries every locale; Glossa has the translations and
+a push never removes one). When translators edited the catalog in Xcode and
+those translations should come into Glossa, push with `--with-translations`.
 
 ## Units: shared by default
 

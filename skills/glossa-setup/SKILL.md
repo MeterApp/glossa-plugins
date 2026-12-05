@@ -96,7 +96,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: npx @meterapp/glossa push locales/en.json --project my-app
+      # --context: record where new keys are used in the code before Claude translates them
+      - run: npx @meterapp/glossa sync locales/en.json --context --no-pull --project my-app
       - run: npx @meterapp/glossa pull --project my-app
       - uses: peter-evans/create-pull-request@v7
         with:
@@ -106,8 +107,48 @@ jobs:
 ```
 
 Push on source changes; pull opens a PR with whatever is translated so far.
+Pull validates each translation first (placeholders, ICU plurals, max_length,
+escaping, numbers, prices, URLs): a string that would fail the app's build or
+tests keeps the value already in the repo and goes to the review queue, and
+the rest of the PR lands. It prints the rejected keys and exits 0; add
+`--strict` to fail the job on them instead.
 Machine translations arrive within minutes, so a scheduled pull (for example
 nightly) picks up later review work.
+
+### Pull when translations are ready (webhook)
+
+Instead of a scheduled pull, which ships whatever happened to be translated at
+that hour, let Glossa start the pull. A project webhook for
+`translations.ready` fires once no translate job of the project is queued or
+running any more (a burst of pushes is one event). Point it at GitHub's
+`repository_dispatch` endpoint with a fine-grained GitHub token that has
+Contents: write on the repository. The human creates the token and runs the
+create command themselves, so the token never passes through the
+conversation:
+
+```bash
+npx @meterapp/glossa webhooks create https://api.github.com/repos/OWNER/REPO/dispatches \
+  --project my-app --header "Authorization: Bearer <github token>"
+npx @meterapp/glossa webhooks test <id>       # 204 from GitHub: the token works
+```
+
+The token is stored server-side and never returned; the command prints a
+signing secret once (only needed by endpoints that verify
+`X-Glossa-Signature`). Then add `repository_dispatch` to the workflow above,
+so the same job pulls as soon as Claude is done:
+
+```yaml
+on:
+  repository_dispatch:
+    types: [glossa.translations.ready]
+```
+
+`client_payload` carries the project slug, locales and counts (translated,
+needs_review, failed_jobs). `glossa webhooks deliveries --project my-app`
+shows each delivery and the HTTP status GitHub answered; failed ones are
+retried for about 4 hours. Webhook ops (`create_webhook`, `list_webhooks`,
+`test_webhook`, `list_webhook_deliveries`, `delete_webhook`) need the admin
+role. https://getglossa.dev/docs/webhooks?ref=plugin
 
 To block a deploy until it is fully translated, add the release gate before
 the deploy step. It counts only the strings in the commit's own source files

@@ -1,0 +1,13 @@
+interface:
+  display_name: "Glossa Store Listings"
+  short_description: "Edit App Store listings and keywords across every locale"
+  default_prompt: "Use $glossa-store-listings to update our English App Store description and carry the change into every locale, keeping each market's own keywords."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "glossa"
+      description: "Glossa hosted MCP server"
+      transport: "streamable_http"
+      url: "https://getglossa.dev/api/mcp"
+policy:
+  allow_implicit_invocation: true

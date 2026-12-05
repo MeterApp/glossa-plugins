@@ -97,6 +97,7 @@ and [terms](https://getglossa.dev/terms?ref=plugin).
 | `glossa-app-reviews` | Store App Store and Google Play reviews per language and use them as context for store listings and marketing copy |
 | `glossa-formats` | Teach Glossa a file format it cannot read yet, and validate the template |
 | `glossa-setup` | Connect MCP and the CLI, manage API keys, run `glossa push`/`pull` in CI |
+| `glossa-store-listings` | App Store and Play listings, keywords and marketing copy each locale adapts for its market: edit the source, keep or carry the change into every locale |
 | `glossa-billing` | Prices and plans, usage this month, and a Stripe Checkout link (or one-call upgrade) to buy a plan |
 
 ## The same ops everywhere
