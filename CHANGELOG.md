@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.2 — 2026-12-05
+
+- Clarify how plural edits work in the review queue and fix the store-listings skill's YAML description.
+
 ## 0.24.1 — 2026-12-05
 
 - Move contributor instructions out of the published package to meet Claude directory file rules.

@@ -78,7 +78,7 @@ ambiguous short label like "Charge", "Pending" or "Stop" (1). The payload's
   overwritten by AI: each gets a `translation_review` task (reason `split`,
   counted in the result's review_tasks) to approve if it fits the split-off key or edit
   if it was only right for the other keys. If you already know the right
-  wording for the split-off key (you just read its call site), pass it with
+  wording for the split-off key (you just read its call site), include it with
   the decision as `translations: { "de": "…", "fr": "…" }` (in the key's own
   placeholder names; `split_key` takes the same input): those locales are
   written as reviewed and file no split review, so only the locales you leave
@@ -122,9 +122,9 @@ that the translations you keep are the reviewed ones.
   the CLDR categories the locale needs, the forms stored now and the ones it
   lacks ("plural needs the few, many forms for ru"). Resolve it with `edit`
   and `plural` holding the missing forms (`{ "few": "…", "many": "…" }`); the
-  stored forms of the categories the locale needs are kept, and any form you
-  do pass replaces the stored one. A stored form outside those categories (an
-  imported `zero`) is kept only if you pass it again.
+  edit keeps the stored forms required by the locale and replaces any forms
+  you supply. To keep a stored form outside those categories (such as an
+  imported `zero`), include it in `plural`.
 - `glossary_suggestion`: accept with `upsert_glossary_term` when the term is a
   product name, brand or domain term that must be consistent; reject generic words.
 - `rule_suggestion`: accept with `add_rule` only when the rule is general,
