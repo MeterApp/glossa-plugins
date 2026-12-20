@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "glossa": {
+      "url": "https://getglossa.dev/api/mcp",
+      "headers": {
+        "X-Glossa-Integration": "plugin"
+      }
+    }
+  }
+}

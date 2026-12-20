@@ -1,15 +1,13 @@
 ---
 name: glossa
-description: Translate an app's strings with Glossa — push translation files in any format (JSON, xcstrings, strings.xml, PO, XLIFF, ARB, YAML, plain text and formats Glossa learns), let Claude translate missing locales with the workspace glossary and rules, check and fix translations, and pull finished files back into the repository. Use for "translate this file", "add German", "sync translations", "what is missing in French"; do not use for translating missing strings yourself from the codebase (glossa-fill-translations), working the review queue (glossa-review-queue), locale audits (glossa-audit), unknown file formats (glossa-formats), store listings, keywords and other copy each locale adapts for its market (glossa-store-listings) or connection and CI setup (glossa-setup).
+description: Translate an app's strings with Glossa — push translation files in any format (JSON, xcstrings, strings.xml, PO, XLIFF, ARB, YAML, plain text and formats Glossa learns), let Claude translate missing locales with the workspace glossary and rules, check and fix translations, and pull finished files back into the repository. Use for "translate this file", "add German", "sync translations", "what is missing in French"; do not use for translating missing strings yourself from the codebase (glossa-fill-translations), working the review queue (glossa-review-queue), locale audits (glossa-audit), unknown file formats (glossa-formats), store listings, keywords and other copy each locale adapts for its market (glossa-store-listings) or connection setup (glossa-setup).
 ---
 
 # Glossa: push, translate, pull
 
 Glossa is translation management built for agents. Every action in its
-dashboard is an **op** with the same name everywhere: an MCP tool on the
-`glossa` server, `POST /api/v1/<op>` over REST, and `npx @meterapp/glossa <op> --json '{…}'`
-in a terminal. This skill uses the MCP tool names; the CLI and REST take the
-same JSON input.
+dashboard is an **op**, and every op is a tool on the `glossa` MCP server
+with the same name.
 
 ## The model in one paragraph
 
@@ -61,7 +59,7 @@ Decisions the AI is unsure about become **tasks** in a review queue.
 3. **Translate**: automatic after a push in `ai` mode; to fill gaps or
    retranslate, call `translate` with the project (optionally `locales` or unit ids). Follow the
    job with `get_job` until `done`, `failed` or `cancelled` (`list_jobs` shows recent ones).
-   To stop queued or running work, use `cancel_job` with `job` (CLI: `glossa cancel <job-id>`). Completed translations remain; an in-flight model request may finish.
+   To stop queued or running work, use `cancel_job` with `job`. Completed translations remain; an in-flight model request may finish.
    Large retranslations cost the workspace AI usage: say how many units and
    locales before starting one the person did not ask for. To translate the
    missing strings yourself, reading where each key is used in the code, use
@@ -83,14 +81,6 @@ Decisions the AI is unsure about become **tasks** in a review queue.
    numbers, prices or URLs. Each is listed in `rejected` with its reasons,
    keeps its current value and gets a `translation_review` task; fix it there.
 
-In a terminal or CI the same loop is `npx @meterapp/glossa push <file> --project <slug>`
-and `npx @meterapp/glossa pull --project <slug>` (see `glossa-setup`); the
-CLI validates by default, prints rejected keys and exits 0 (`--strict` exits 1).
-The CLI sends an `.xcstrings` catalog Glossa already holds as its source
-language only (a catalog carries every locale; Glossa has the translations and
-a push never removes one). When translators edited the catalog in Xcode and
-those translations should come into Glossa, push with `--with-translations`.
-
 ## Units: shared by default
 
 Because units are shared, editing a translation changes it in every file and
@@ -102,9 +92,9 @@ trivial differences, `merge_units`. The review queue proposes both;
 
 ## Workspaces, roles and sharing
 
-A credential acts in one workspace with a role: `viewer` (reads only),
+A connection acts in one workspace with a role: `viewer` (reads only),
 `member` (pushes, translates, reviews, creates projects and teams), `admin`
-(also settings, billing, every API key) or `owner`. `get_account` says which
+(also settings and billing) or `owner`. `get_account` says which
 workspace and role you have; `list_members` lists the people. A project is
 visible to the whole workspace (`visibility: org`) or `restricted` to its
 creator, admins and the teams or people it is shared with; `list_projects`
@@ -131,7 +121,7 @@ can be written to disk.
 
 ## Errors
 
-- `401`: not connected or the key was revoked; see `glossa-setup`.
+- `401`: not connected or the sign-in expired; see `glossa-setup`.
 - `403 forbidden`: your role (`required_role` in the problem) or your access to the project is too low; ask a workspace admin. `403 dashboard_only`: a person does this in the dashboard.
 - `404 not_found`: wrong project slug, unit id or path, or a restricted project not shared with you; list first.
 - `422`: input failed validation; the problem `detail` names the field.
@@ -146,9 +136,7 @@ upvotes or comments gets an email at every status change.
   does not round-trip, a translation the pipeline mangled): offer to file it
   with `report_issue`, including the `request_id` from the error (every MCP tool
   error ends with one) and `context` with the `op`, `project`, `key`, `locale`
-  or `file`. Issues are private to the workspace and the Glossa team. From a
-  terminal, `glossa feedback report "<title>" --last` attaches the last failed
-  call.
+  or `file`. Issues are private to the workspace and the Glossa team.
 - **The person wishes Glossa did something it cannot** (a format, an op, an
   integration): `request_feature`. Feature requests are public (first names
   only), so never include keys, source strings, translations or customer names.

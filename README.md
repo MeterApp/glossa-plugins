@@ -1,4 +1,4 @@
-# Glossa — plugin for Claude Code, Codex and Cursor
+# Glossa — plugin for Claude Code, Codex, Cursor and Antigravity
 
 AI-native translation management by Meter, wherever your agent works. One
 repository, native packaging for each client, plus the vendor-neutral
@@ -46,28 +46,26 @@ ln -s "$(pwd)/glossa-plugins" ~/.cursor/plugins/local/glossa
 
 Then reload Cursor.
 
-### Skills only, any agent
+### Google Antigravity
 
 ```bash
-npx skills add MeterApp/glossa-plugins
+agy plugin install https://github.com/MeterApp/glossa-plugins
 ```
 
 ### Then sign in
 
 Install the plugin, then use any tool: your agent opens a Glossa sign-in in the
 browser and keeps the connection. In Claude Code, `/mcp` shows the connection
-(`plugin:glossa:glossa`) and signs in again if needed. Codex, Cursor and the
-Claude and ChatGPT apps sign in the same way from their connector settings.
-For scripts, CI and the SDK, create an API key in
-[the dashboard](https://getglossa.dev/dashboard?ref=plugin) and keep it as a
-secret in that environment; the plugin never uses it. On a machine without a
-browser, see the [manual setup](https://getglossa.dev/docs/mcp?ref=plugin#manual).
+(`plugin:glossa:glossa`) and signs in again if needed. Codex, Cursor, Antigravity
+and the Claude and ChatGPT apps sign in the same way from their connector settings.
+On a machine without a browser, see the
+[manual setup](https://getglossa.dev/docs/mcp?ref=plugin#manual).
 
 ## What it sends and fetches
 
-The plugin is skills (Markdown instructions) plus two hosted MCP servers. It
-installs no hooks or local programs; your agent reads a file and sends it only
-when the task you asked for calls for it.
+The plugin is skills (Markdown instructions) plus one hosted MCP server. It
+installs no hooks, packages or local programs; your agent reads a file and
+sends it only when the task you asked for calls for it.
 
 - **`glossa`** (`https://getglossa.dev/api/mcp`, sign-in required): when you or
   your agent call a tool, the plugin sends that tool's input to Glossa — for
@@ -76,9 +74,6 @@ when the task you asked for calls for it.
   translated files, strings, review tasks, audit findings, usage and billing
   links. Glossa stores your strings and translations in your workspace and
   translates them with Claude (Anthropic) using your glossary and rules.
-- **`glossa-catalog`** (`https://getglossa.dev/api/mcp/catalog`, no sign-in):
-  fetches public plans and prices and creates a Stripe Checkout link for a
-  human to pay. It sends only the plan and billing interval you choose.
 
 Requests carry an `X-Glossa-Integration: plugin` header for attribution and the
 sign-in your host holds; the plugin adds nothing else. Nothing is charged
@@ -96,16 +91,16 @@ and [terms](https://getglossa.dev/terms?ref=plugin).
 | `glossa-audit` | "How is our Spanish?" — run an audit and turn findings into fixes, rules and glossary terms |
 | `glossa-app-reviews` | Store App Store and Google Play reviews per language and use them as context for store listings and marketing copy |
 | `glossa-formats` | Teach Glossa a file format it cannot read yet, and validate the template |
-| `glossa-setup` | Connect MCP and the CLI, manage API keys, run `glossa push`/`pull` in CI |
+| `glossa-setup` | Connect the MCP server and fix sign-in problems |
 | `glossa-store-listings` | App Store and Play listings, keywords and marketing copy each locale adapts for its market: edit the source, keep or carry the change into every locale |
 | `glossa-billing` | Prices and plans, usage this month, and a Stripe Checkout link (or one-call upgrade) to buy a plan |
 
 ## The same ops everywhere
 
-Every dashboard action is an op with one name across MCP tools,
-`POST /api/v1/<op>` and the CLI (`npx @meterapp/glossa <op> --json '{…}'`):
-workspace and projects, files and formats, units and translations, the review
-queue, glossary, rules, audits, app reviews, jobs, activity, API keys and billing.
+Every dashboard action is an MCP tool with the same name: workspace and
+projects, files and formats, units and translations, the review queue,
+glossary, rules, audits, app reviews, jobs, activity and billing. For
+terminals and CI, see the [docs](https://getglossa.dev/docs?ref=plugin).
 
 ## Support
 

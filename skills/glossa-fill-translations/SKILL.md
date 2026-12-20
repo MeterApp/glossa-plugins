@@ -75,16 +75,9 @@ Runtime arguments and ICU selectors are preserved by the preview.
    translated again, and reviewed or approved ones over it come back as
    `translation_review` tasks to shorten. An item with only `key_id` and
    `max_length` sets the limit and keeps the key's context.
-   For a web app on next-intl or i18next, run `npx @meterapp/glossa context`
-   from the repository first (`--dry-run` to preview): it finds the literal
-   `t("…")` call sites of every key that has no context yet and records them
-   in batches, with the role and route when the code shows them, and the
-   length limit of a page metadata title (60) or description (160), also for
-   keys that already have context. `list_keys` with `without_context: true` lists
-   what is still left; add a `note` by hand where the meaning is subtle.
-   In `ai` mode, `npx @meterapp/glossa sync --context` does the same around a
-   push: it pushes with `translate: false`, records the context, then calls
-   `translate`, so the model sees the call sites too.
+   `list_keys` with `without_context: true` lists the keys that still have
+   none. In `ai` mode, to give the model the call sites before it translates,
+   push with `translate: false`, record the context, then call `translate`.
 5. **Translate.** Follow the glossary exactly (`do_not_translate` terms stay as
    they are), the rules and the tone of existing translations. Keep every
    placeholder from `placeholders` (`%@`, `{count}`, ICU arguments) and plural
@@ -138,11 +131,3 @@ queued: the result's `retranslate_units` are yours to translate again with
 - A string is ambiguous for every translator: `update_unit` with a
   `description` that says what you learned from the code. It helps every
   locale and every future translator.
-
-## From a terminal
-
-The CLI wraps the same ops. `glossa missing --project web --locale es --out missing.json`
-writes the worklist; translate it into a JSON array of
-`{"unit", "locale", "text"}` and run `glossa fill translations.json` (it batches
-by 200 and prints what was skipped or rejected). Any op also takes
-`--json @file.json`.

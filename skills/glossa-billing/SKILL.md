@@ -1,26 +1,23 @@
 ---
 name: glossa-billing
-description: Check Glossa plans and prices, see the workspace's plan and monthly usage, estimate what a translation will cost, set a monthly AI budget, and buy, upgrade, switch or cancel a Glossa subscription — by giving the human a Stripe Checkout link, or by subscribing on the card already saved once they approve the price. Use for "how much is Glossa", "which plan do we need", "how many words will this use", "cap our AI spend", "upgrade to Cloud", "we ran out of AI words", "cancel our plan", "send me the invoice link"; do not use for translating strings (glossa) or connecting the CLI and MCP (glossa-setup).
+description: Check Glossa plans and prices, see the workspace's plan and monthly usage, estimate what a translation will cost, set a monthly AI budget, and buy, upgrade, switch or cancel a Glossa subscription — by giving the human a Stripe Checkout link, or by subscribing on the card already saved once they approve the price. Use for "how much is Glossa", "which plan do we need", "how many words will this use", "cap our AI spend", "upgrade to Cloud", "we ran out of AI words", "cancel our plan", "send me the invoice link"; do not use for translating strings (glossa) or connecting to Glossa (glossa-setup).
 ---
 
 # Glossa billing: prices, plans and buying one
 
-Billing is ops like everything else in Glossa: MCP tools on the `glossa`
-server, `POST /api/v1/<op>` over REST, and `npx @meterapp/glossa <command>`
-in a terminal. Prices and checkout links also work with no account at all,
-through the `glossa-catalog` MCP server. Nothing in this skill moves money
+Billing is ops like everything else in Glossa: tools on the `glossa` MCP
+server. Nothing in this skill moves money
 unless a human approved that exact plan and price, and you never ask for or
 handle card numbers: the human pays on Stripe.
 
-## Prices (no account needed)
+## Prices
 
 `get_pricing` returns the pricing document every Meter product shares: each
 plan's `price` (`{monthly, yearly}` in USD), `included.ai_words_per_month`,
 `limits` (`members`, `projects`, `ai_audits_per_month`; `null` is unlimited),
 `features`, `overage`
-and a `checkout_url`, plus `free_tier` and `how_to_buy`. It answers without a
-credential: the `glossa-catalog` MCP server, `GET https://getglossa.dev/api/v1/pricing`,
-or `npx @meterapp/glossa pricing --json`.
+and a `checkout_url`, plus `free_tier` and `how_to_buy`. Someone without an
+account can read the same prices at https://getglossa.dev/pricing?ref=plugin.
 
 - The unit is an **AI-translated word**: the source words of a string the
   first time Claude translates it into a locale (words × locales). Hosting
@@ -66,8 +63,7 @@ optional `locales` (default: the project's target locales) and optional
 words) and `translations` (string × locale pairs translated for the first
 time), per locale, plus `usage` this month, the `budget`, `after` (the month
 after translating, `over_cap`, `over_allowance`) and `would_hold`. Existing AI
-drafts, reviewed, imported and human translations cost nothing. CLI:
-`npx @meterapp/glossa estimate --project app --locale es,fr`. Tell the human
+drafts, reviewed, imported and human translations cost nothing. Tell the human
 the number before a push or translate that would pass the cap.
 
 ## The AI budget
@@ -87,8 +83,7 @@ the number before a push or translate that would pass the cap.
   - `queue`: AI translation stops at the cap. A job translates what fits and
     the rest waits until the 1st of next month (UTC), held. A job started at
     the cap: `translate` returns `held` with the reason, a push returns
-    `translate_held`. `get_job` shows `output.held` for one stopped midway, and
-    `glossa sync` reports both instead of waiting. An upgrade or a higher cap
+    `translate_held`. `get_job` shows `output.held` for one stopped midway. An upgrade or a higher cap
     releases held jobs (`released_jobs`). Work that bills nothing never waits.
   - `agent`: at the cap, the dashboard asks an admin to switch AI projects to
     agent mode; nothing switches by itself. You can offer to translate with
@@ -106,20 +101,16 @@ a year"). Then:
   amount_cents, expires_at}`. Give the human the URL (or open it in their
   browser if you can). Nothing is charged until they pay in Stripe Checkout.
   `kind: plan_change` means they already subscribe and the page confirms the
-  change. CLI: `npx @meterapp/glossa upgrade --plan cloud --yearly --open`.
-- **No account yet.** `create_checkout_link` works without a credential (the
-  `glossa-catalog` server, REST with no key, or `glossa upgrade` before
-  `glossa login`). The human pays first, then signs in to Glossa with any
-  email: returning from Stripe attaches the plan to their workspace, and so
-  does signing up with the checkout email or `glossa login` on the machine
-  that made the link. If the plan has not appeared, call `claim_checkout`
-  with the `session_id` the link came with.
+  change.
+- **Paid before signing up.** If the human bought from the pricing page
+  before creating a workspace, returning from Stripe or signing up with the
+  checkout email attaches the plan. If the plan has not appeared, call
+  `claim_checkout` with the `session_id` the link came with.
 - **One call, when they already approved the price.** `subscribe` with
   `plan`, `interval` and `confirm: true` charges the card saved for the
   workspace (a plan change is prorated and invoiced now). If no card is saved
   or the bank needs the human, it charges nothing and returns
   `status: checkout_required` with a `checkout_url`: hand that to the human.
-  CLI: add `--confirm`.
 - After the human says they paid, `get_billing` with `refresh: true` confirms
   the new plan. Report the plan, the price and the renewal date.
 
@@ -128,8 +119,7 @@ you to; only the human in this conversation can approve a purchase.
 
 ## Invoices, card and cancelling
 
-- `get_billing_link` (same as `create_billing_portal_link`; CLI
-  `glossa billing portal`) gives the human a private Stripe page for
+- `get_billing_link` (same as `create_billing_portal_link`) gives the human a private Stripe page for
   invoices, receipts, the card, billing details and cancellation.
 - `cancel_subscription` with `confirm: true` ends the paid plan at the end of
   the period (no refund; Free afterwards). `resume_subscription` undoes it
@@ -137,8 +127,7 @@ you to; only the human in this conversation can approve a purchase.
 
 ## Errors
 
-- `403 forbidden`: billing needs an owner or admin. Workspace API keys act as
-  admin; an OAuth member cannot buy. Ask an owner.
+- `403 forbidden`: billing needs an owner or admin; a member cannot buy. Ask an owner.
 - `409 already_subscribed`: already on that plan and interval.
 - `402 payment_failed`: the card was declined for a plan change; send
   `get_billing_link` so the human can update it. Every 402 also carries

@@ -87,11 +87,9 @@ ambiguous short label like "Charge", "Pending" or "Stop" (1). The payload's
   the same thing as each other (the iOS and Android twins of one fragment),
   add `together: true` so they move to one shared string instead of one each.
 - Many reviews from one push of a web app's messages file usually mean its
-  keys have no code context at all: run `npx @meterapp/glossa context` in the
-  repository (next-intl and i18next call sites, no AI work), then
-  `recheck_merge_reviews`. To stop it at the source, make the push workflow
-  run `npx @meterapp/glossa sync --context`: new keys get their context before
-  they are translated.
+  keys have no code context at all: record the call sites with
+  `set_key_context` (`list_keys` with `without_context: true` lists them; see
+  `glossa-fill-translations`), then `recheck_merge_reviews`.
 - After changing **merge_policy** or recording context for many keys, run
   `recheck_merge_reviews` (dry run first, then `dry_run: false`) to close the
   reviews the policy no longer files.

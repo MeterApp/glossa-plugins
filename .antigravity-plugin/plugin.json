@@ -1,0 +1,30 @@
+{
+  "name": "glossa",
+  "displayName": "Glossa",
+  "version": "0.26.0",
+  "description": "Translate app strings in any format with AI: push JSON, xcstrings, strings.xml, PO or XLIFF, review a shared queue, audit a locale and pull files back.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Push locales/en.json to Glossa and translate it into Spanish, German and Japanese.",
+    "Work through my open Glossa review tasks.",
+    "Run a Glossa audit of our Japanese translations and turn the findings into fixes."
+  ],
+  "author": {
+    "name": "Glossa by Meter",
+    "email": "jonathan@getglossa.dev",
+    "url": "https://meterapp.co"
+  },
+  "homepage": "https://getglossa.dev/docs?ref=plugin",
+  "repository": "https://github.com/MeterApp/glossa-plugins",
+  "license": "MIT",
+  "keywords": [
+    "localization",
+    "i18n",
+    "translation",
+    "l10n",
+    "xcstrings",
+    "xliff",
+    "mcp",
+    "crowdin-alternative"
+  ]
+}

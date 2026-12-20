@@ -30,9 +30,9 @@ and category files are skipped.
 ## Set up (once)
 
 1. `list_files` for the project. Adapted files show `localization: "adapt"`.
-2. Not pushed yet? Push the source locale's folder first, then the rest, so
-   each market's existing text is imported as its own:
-   `glossa push fastlane/metadata/en-US` then `glossa push fastlane/metadata`.
+2. Not pushed yet? `push_file` the source locale's files first
+   (`fastlane/metadata/en-US/*.txt`), then the other locales' files, so each
+   market's existing text is imported as its own.
    Fastlane spells locales like `de-DE` and `ja`; if the project's target
    locales differ (`de`), add `locale_aliases` with `update_project` (the push
    warning names the mapping).
@@ -40,9 +40,7 @@ and category files are skipped.
    `set_file_localization` with `paths` (patterns from `list_files`, or globs
    like `web/content/**`) and `localization: "adapt"`. Its keys move onto
    strings of their own and keep their translations. Ask the person first:
-   the setting changes how every future push treats the file. In
-   `.glossa.json`, an entry `{"source": "…", "localization": "adapt"}` does the
-   same on push.
+   the setting changes how every future push treats the file.
 
 ## Look before editing
 
@@ -72,8 +70,8 @@ edited with the others in view.
      (say how many translations first), keeps each market's own wording and
      keywords, and flags anything unsure or over the limit as `needs_review`
      with a task.
-3. **Write it to the repo**: `glossa pull` writes the edited source file and
-   every locale (`pull_file` per locale over MCP), then commit. Until the
+3. **Write it to the repo**: `pull_file` the edited source file and every
+   locale, write them to disk, then commit. Until the
    source is pulled, pushing the old source fails with
    `source_edited_in_glossa`; pull first rather than passing
    `overwrite_source_edits`, which would discard the edit.
@@ -94,4 +92,3 @@ and check the length in `get_file_strings`. Write them with
   reviewed text, but an older copy of the file never undoes newer work.
 - `list_stale_translations` shows adapted keys with `behind` per locale;
   `pending` stays true until each one is settled.
-- Release gate: `glossa check` counts missing adapted strings like any other.

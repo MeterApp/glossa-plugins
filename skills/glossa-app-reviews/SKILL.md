@@ -38,9 +38,6 @@ them and never sends them to its AI translator on its own.
    derives one from the content. The result counts what was stored per
    locale.
 
-CLI: `npx @meterapp/glossa import_app_reviews --json @reviews.json` with the
-same input. Over REST: `POST /api/v1/import_app_reviews`.
-
 ## Use them when writing or translating marketing copy
 
 1. `get_app_review_stats` with the project: reviews per locale and store,

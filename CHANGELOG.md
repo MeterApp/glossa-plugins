@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.26.0 — 2026-12-20
+
+- Google Antigravity: the plugin installs with `agy plugin install https://github.com/MeterApp/glossa-plugins`. A native `.antigravity-plugin/plugin.json` (display name, description, logo, suggested prompts) and `mcp_config.json` connect the same hosted `glossa` MCP server with the same browser sign-in. No skill, tool or sign-in change for other hosts.
+
+## 0.25.0 — 2026-12-10
+
+- The plugin connects only the `glossa` MCP server: the `glossa-catalog` server is gone (prices and checkout links come from the signed-in server or the pricing page).
+- Skills use MCP tools only: no CLI (`npx @meterapp/glossa`), REST, API key or CI instructions. The `glossa-setup` skill now covers connecting the MCP server and sign-in problems; terminal and CI setup lives in the docs.
+
 ## 0.24.2 — 2026-12-05
 
 - Clarify how plural edits work in the review queue and fix the store-listings skill's YAML description.
