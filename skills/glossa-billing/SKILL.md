@@ -47,6 +47,11 @@ Always quote prices from `get_pricing`, never from memory: they can change.
    the same plan and usage plus whether a card is saved.) The AI-word
    allowance is a hard limit: AI translation stops there, unfinished jobs
    wait until the 1st (UTC) or an upgrade, and nothing is charged past it.
+   On Free that allowance is one per person: every Free workspace the same
+   person created shares it, `used` counts them all, and `usage.ai_words.shared`
+   splits it into `this_workspace` and `other_workspaces`. When `shared` is set,
+   say so; another Free workspace adds no words, a paid plan gives this
+   workspace its own.
    AI audits are limited too: past the limit `run_audit` fails with
    `402 audit_limit`. `ai_budget` in both is the workspace's own budget (below).
 2. Estimate the need: words in new or changed source strings a month ×
@@ -71,7 +76,7 @@ the number before a push or translate that would pass the cap.
 - `get_ai_budget` (also `ai_budget` in `get_account` and `get_billing`): the
   `cap` (the budget's `monthly_words`, else the plan's included words),
   `used`, `remaining`, `percent`, `alert` (the highest of 50/80/100 crossed),
-  `at_limit`, `at_cap`, `held_jobs` and a `message`. When `message` is set,
+  `at_limit`, `at_cap`, `held_jobs`, `shared` (above) and a `message`. When `message` is set,
   relay it to the human.
 - `set_ai_budget` (owners and admins), only with numbers a human gave you:
   `monthly_words` (null: the plan's allowance), `alerts` (percentages,

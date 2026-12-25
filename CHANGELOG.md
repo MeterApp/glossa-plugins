@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.28.0 — 2026-12-25
+
+- `glossa-billing` explains the shared Free allowance: the free AI words are one monthly allowance per person across the Free workspaces they created (`usage.ai_words.shared`).
+
 ## 0.27.0 — 2026-12-25
 
 - Automatic translation is the starting point: the `glossa` skill leaves new projects in `ai` mode unless the person asks for an agent to translate.

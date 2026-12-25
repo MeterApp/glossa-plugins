@@ -1,7 +1,7 @@
 {
   "name": "glossa",
   "displayName": "Glossa",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "description": "Translate app strings in any format with AI: push JSON, xcstrings, strings.xml, PO or XLIFF, review a shared queue, audit a locale and pull files back.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
