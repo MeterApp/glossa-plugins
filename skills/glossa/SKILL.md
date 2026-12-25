@@ -23,11 +23,16 @@ Decisions the AI is unsure about become **tasks** in a review queue.
 
 ## Workflow
 
+0. **No translation files yet?** If the text is still in the code, move it into
+   a source file first (`next-intl` for the Next.js App Router, `i18next`
+   elsewhere): the [Next.js guide](https://getglossa.dev/docs/nextjs?ref=plugin) has the code.
 1. **Orient** (free, read-only): `get_workspace`, `list_projects`. Pick the
    project the user means; if none fits, `create_project` with a slug, name and
    `target_locales` (BCP 47: `es`, `de`, `pt-BR`, `zh-Hans`). Confirm the locale
    list with the person before creating a project or adding locales: every
-   added locale is translated for every unit.
+   added locale is translated for every unit. Leave `translation_mode` at its
+   default, `ai`: Claude then translates every push by itself. Set `agent` only
+   when the person asks to have you write the translations instead.
 2. **Push** the source file: `push_file` with `project`, `path` (as it lives in
    the repo) and `content`. Glossa detects the format (`detect_format` shows
    what it would pick). The result reports keys added/updated/removed, units
@@ -37,7 +42,17 @@ Decisions the AI is unsure about become **tasks** in a review queue.
    `glossa-fill-translations`. Status `needs_format` means no format could
    read the file: switch to `glossa-formats`.
    Pushing an already-translated locale file imports those translations as
-   `imported`; it never overwrites `reviewed` or `approved` ones.
+   `imported`; it never overwrites `reviewed` or `approved` ones. When the app
+   already has translated files, import them before anything is translated, so
+   no AI words go to text that is already done: push the source with
+   `translate: false`, then every translated file, then call `translate` with
+   the target locales.
+   `ai_words` in the result is what the push needs and what is `left` this
+   month. A warning says when it won't fit. `translate_held` means the monthly
+   limit is reached: tell the person what stopped, that nothing was charged and
+   that existing translations and pulls keep working, and give them its
+   `checkout_url` to continue now. Offer to translate the rest yourself, free,
+   as the second option (`glossa-fill-translations`).
    A key missing from a pushed source file is removed: `removed_keys` names
    them, and `pull_file` stops writing them to every locale file. Their
    translations stay with the string, so a key renamed to the same text keeps

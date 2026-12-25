@@ -17,7 +17,7 @@ Each project has a `translation_mode`:
 
 - `ai` (default): Claude translates new strings into every target locale as
   soon as a source file is pushed.
-- `agent`: nothing runs automatically. New strings stay missing until an agent
+- `agent`: a choice the person makes, never a default you pick. Nothing runs automatically. New strings stay missing until an agent
   (you) fills them. `push_file` returns `translation_mode: "agent"` and no
   `translate_job_id`.
 

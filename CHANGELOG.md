@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.27.0 — 2026-12-25
+
+- Automatic translation is the starting point: the `glossa` skill leaves new projects in `ai` mode unless the person asks for an agent to translate.
+- Existing translated files are imported before anything is translated (`translate: false`, then the files, then `translate`), so AI words go only to what is missing.
+- At the monthly word limit the skills hand the person the `checkout_url` from the result first, and offer to translate the rest with the agent second.
+- `glossa-billing` says members are unlimited on Free.
+
+## 0.26.1 — 2026-12-23
+
+- The `glossa` skill points apps whose text is still in the code to the new [Next.js guide](https://getglossa.dev/docs/nextjs?ref=plugin).
+
 ## 0.26.0 — 2026-12-20
 
 - Google Antigravity: the plugin installs with `agy plugin install https://github.com/MeterApp/glossa-plugins`. A native `.antigravity-plugin/plugin.json` (display name, description, logo, suggested prompts) and `mcp_config.json` connect the same hosted `glossa` MCP server with the same browser sign-in. No skill, tool or sign-in change for other hosts.

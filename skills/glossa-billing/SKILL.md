@@ -26,8 +26,8 @@ account can read the same prices at https://getglossa.dev/pricing?ref=plugin.
   free, and a string several keys or apps share is translated and counted
   once.
 - Free and Cloud have every feature; they differ in AI-translated words a
-  month, in members (Free 3, Cloud unlimited) and in AI audits a month
-  (`run_audit`; Free 3, Cloud 30, Enterprise 300). Agent audits
+  month and in AI audits a month (`run_audit`; Free 3, Cloud 30, Enterprise
+  300). Members are unlimited on both. Agent audits
   (`list_translations_for_audit`, the `glossa-audit` skill) are free and
   unlimited on every plan. Yearly is two months free.
   The old plan names `pro` and `team` are accepted and mean `cloud`.
@@ -82,8 +82,9 @@ the number before a push or translate that would pass the cap.
     nothing stops. With an allowance it stops at the cap anyway.
   - `queue`: AI translation stops at the cap. A job translates what fits and
     the rest waits until the 1st of next month (UTC), held. A job started at
-    the cap: `translate` returns `held` with the reason, a push returns
-    `translate_held`. `get_job` shows `output.held` for one stopped midway. An upgrade or a higher cap
+    the cap: `translate` returns `held` with the reason and, on Free, a
+    `checkout_url`; a push returns the same in `translate_held`. Give the
+    person that link first. `get_job` shows `output.held` for one stopped midway. An upgrade or a higher cap
     releases held jobs (`released_jobs`). Work that bills nothing never waits.
   - `agent`: at the cap, the dashboard asks an admin to switch AI projects to
     agent mode; nothing switches by itself. You can offer to translate with
